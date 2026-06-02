@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>🎀 Chorbify 🎀</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --hk-pink: #ffb3d9;
+            --hk-dark-pink: #ff4d94;
+            --hk-red: #ff0040;
+            --glitter-gold: #fff5ba;
+            --magic-purple: #b388ff;
+        }
+
+        /* Party Mode Background Pulse */
+        @keyframes partyBackground {
+            0% { background: linear-gradient(135deg, #fff0f6 0%, #ffb3d9 100%); }
+            50% { background: linear-gradient(135deg, #ffb3d9 0%, #b388ff 100%); }
+            100% { background: linear-gradient(135deg, #fff0f6 0%, #ffb3d9 100%); }
+        }
+        .party-active { animation: partyBackground 2s infinite ease-in-out !important; }
+
+        /* Floating Emoji Animation */
+        .floating-emoji {
+            position: fixed; bottom: -50px; pointer-events: none; z-index: 1000;
+            font-size: 2.5rem; animation: floatUp 3s forwards linear;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* CD Spin Animation */
+        .cd-thumb {
+            width: 100px; height: 100px; border-radius: 50%;
+            border: 5px solid var(--hk-dark-pink);
+            margin: 15px auto; background: #333;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem; animation: spin 3s linear infinite;
+        }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* General Styles */
+        body { background: linear-gradient(135deg, #fff0f6 0%, var(--hk-pink) 100%); font-family: 'Poppins', sans-serif; margin: 0; padding: 20px; min-height: 100vh; display: flex; justify-content: center; align-items: center; transition: 0.5s; }
+        .main-container { max-width: 850px; width: 95%; background: rgba(255, 255, 255, 0.96); border: 5px solid white; border-radius: 40px; padding: 40px; box-shadow: 0 20px 40px rgba(255, 77, 148, 0.25); text-align: center; position: relative; }
+        h1 { font-family: 'Pacifico', cursive; color: var(--hk-dark-pink); font-size: 3.5rem; margin: 0; }
+        .btn-choice { background: white; border: 3px solid var(--hk-pink); padding: 15px 35px; margin: 10px; border-radius: 25px; font-size: 1.3rem; cursor: pointer; transition: 0.3s; color: var(--hk-dark-pink); font-weight: bold; }
+        .btn-choice:hover { background: var(--hk-pink); color: white; transform: scale(1.05); }
+        .back-btn { position: absolute; top: 25px; left: 25px; background: var(--hk-red); color: white; border: none; padding: 10px 18px; border-radius: 15px; cursor: pointer; font-weight: bold; }
+        
+        /* Catalog */
+        .catalog-box { border: 2.5px solid var(--hk-pink); border-radius: 20px; margin-top: 25px; background: white; overflow: hidden; }
+        .catalog-header { background: var(--hk-pink); color: white; padding: 15px; cursor: pointer; font-weight: bold; display: flex; justify-content: space-between; }
+        .catalog-content { display: none; max-height: 300px; overflow-y: auto; padding: 15px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; text-align: left; }
+        .item-card { background: #fff9fc; padding: 10px; border-radius: 15px; border: 1.5px solid var(--hk-pink); cursor: pointer; font-size: 0.85rem; }
+        .item-card:hover { background: var(--hk-pink); color: white; }
+        .genre-tag { background: var(--glitter-gold); color: #d4a017; padding: 2px 6px; border-radius: 8px; font-size: 0.7rem; font-weight: bold; }
+
+        /* Custom Section */
+        .custom-section { margin-top: 25px; padding: 20px; border: 3px dashed var(--hk-dark-pink); border-radius: 30px; background: #fff; }
+        .chip { padding: 6px 14px; border: 2px solid var(--hk-pink); border-radius: 20px; cursor: pointer; font-size: 0.8rem; margin: 4px; display: inline-block; transition: 0.3s; }
+        .chip.selected { background: var(--hk-dark-pink); color: white; }
+        input[type="text"] { width: 80%; padding: 12px; border-radius: 25px; border: 2px solid var(--hk-pink); outline: none; margin-bottom: 10px; }
+
+        /* Results */
+        #results-area { margin-top: 25px; text-align: left; background: #fff; padding: 25px; border-radius: 30px; border: 4px double var(--hk-pink); display: none; }
+        .res-row { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #fff0f6; }
+        .play-btn { background: var(--magic-purple); color: white; border: none; border-radius: 12px; padding: 5px 12px; cursor: pointer; font-size: 0.8rem; }
+
+        /* Modal */
+        #music-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 179, 217, 0.6); backdrop-filter: blur(8px); justify-content: center; align-items: center; z-index: 999; }
+        .modal-content { background: white; padding: 40px; border-radius: 40px; border: 5px solid var(--hk-dark-pink); text-align: center; width: 300px; }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <div id="start-screen">
+        <div style="font-size: 60px;">🐱🎀</div>
+        <h1>Chorbify</h1>
+        <button class="btn-choice" onclick="enterMode('movie')">🎥 Movies</button>
+        <button class="btn-choice" onclick="enterMode('music')">🎵 Music</button>
+    </div>
+
+    <div id="main-app" style="display:none;">
+        <button class="back-btn" onclick="goHome()">⬅ Home</button>
+        <h2 id="mode-title" style="color: var(--hk-dark-pink); margin-top: 45px;">Magic Mode</h2>
+
+        <div class="catalog-box">
+            <div class="catalog-header" onclick="toggleCatalog()"><span>💖 Browse Library</span><span id="arrow">▼</span></div>
+            <div id="catalog-list" class="catalog-content"></div>
+        </div>
+
+        <div class="custom-section">
+            <h4 style="margin:0; color:var(--hk-dark-pink)">✨ Custom <span id="mode-label">Search</span></h4>
+            <input type="text" id="custom-name" placeholder="Name your magic...">
+            <div id="genre-container" style="margin: 10px 0;"></div>
+            <button class="btn-choice" style="font-size: 1rem;" onclick="runCustomMagic()">Compile ✨</button>
+        </div>
+
+        <div id="results-area">
+            <h3 id="res-title" style="color: var(--hk-dark-pink); margin: 0 0 10px 0;">Suggestions:</h3>
+            <div id="res-list"></div>
+            <div id="chosen-play-zone" style="margin-top: 15px; text-align: center;"></div>
+        </div>
+    </div>
+</div>
+
+<div id="music-modal">
+    <div class="modal-content">
+        <div class="cd-thumb">💿</div>
+        <h2 id="modal-title" style="color: var(--hk-dark-pink); margin-bottom:5px;">Title</h2>
+        <p id="modal-artist" style="margin-top:0; color:#888;">Artist</p>
+        <button class="btn-choice" style="font-size: 1rem; padding: 10px 20px;" onclick="closeModal()">Stop Party 🛑</button>
+    </div>
+</div>
+
+<script>
+    let currentMode = '', selectedGenres = [], currentAudio = null;
+    const movieGenres = ["Sci-Fi", "Thriller", "Action", "Drama", "Horror", "Comedy"];
+    const musicGenres = ["Pop", "Synth", "RnB", "Rock", "Hip-Hop"];
+    
+    // UI Database with genres now visible for choosing
+    const moviesDB = [
+        {t: "Inception", g: "Sci-Fi, Thriller, Action, Drama"}, {t: "Interstellar", g: "Sci-Fi, Drama"},
+        {t: "Avengers", g: "Action, Comedy, Sci-Fi"}, {t: "Black Swan", g: "Thriller, Drama, Horror"},
+        {t: "Smile", g: "Horror, Thriller"}, {t: "The Substance", g: "Horror, Sci-Fi, Thriller, Drama"},
+        {t: "Home Alone", g: "Comedy"}, {t: "Spider-Man NWH", g: "Action, Sci-Fi, Drama, Comedy"},
+        {t: "Sahbek Rajel", g: "Comedy, Action, Thriller, Drama"}, {t: "Super Tounsi", g: "Comedy, Drama"}
+    ];
+    const musicDB = [
+        {t: "Blinding Lights", a: "The Weeknd", g: "Pop, Synth", f: "blinding_lights.mp3", s: 45},
+        {t: "Fein", a: "Travis Scott", g: "Hip-Hop", f: "fein.mp3", s: 22},
+        {t: "HUMBLE.", a: "Kendrick Lamar", g: "Hip-Hop", f: "humble.mp3", s: 57},
+        {t: "Rap God", a: "Eminem", g: "Hip-Hop", f: "rap_god.mp3", s: 259},
+        {t: "Tití Me Preguntó", a: "Bad Bunny", g: "Hip-Hop, Pop", f: "titi.mp3", s: 64},
+        {t: "Sweater Weather", a: "The Neighbourhood", g: "Rock, Pop, Synth", f: "sweater_weather.mp3", s: 107},
+        {t: "Levitating", a: "Dua Lipa", g: "Pop, Synth", f: "levitating.mp3", s: 37},
+        {t: "Gimme More", a: "Britney Spears", g: "Pop, Synth", f: "gimme_more.mp3", s: 54},
+        {t: "Waka Waka", a: "Shakira", g: "Pop", f: "waka_waka.mp3", s: 63},
+        {t: "Billie Jean", a: "Michael Jackson", g: "Pop, Synth, RnB", f: "billie_jean.mp3", s: 87},
+        {t: "Charger", a: "Triangle des Bermudes", g: "Hip-Hop, Pop, Synth", f: "charger.mp3", s: 40},
+        {t: "On The Floor", a: "Jennifer Lopez", g: "Pop, Synth, Hip-Hop", f: "on_the_floor.mp3", s: 100},
+        {t: "B.Y.O.B.", a: "System Of A Down", g: "Rock", f: "byob.mp3", s: 42}
+    ];
+
+    function enterMode(mode) {
+        currentMode = mode;
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('main-app').style.display = 'block';
+        document.getElementById('mode-title').innerText = mode === 'movie' ? "🎀 Movie Magic" : "🎀 Music Magic";
+        document.getElementById('mode-label').innerText = mode === 'movie' ? "Movie" : "Song";
+        resetUI(); loadCatalog(); loadGenreChips();
+    }
+
+    function resetUI() {
+        document.getElementById('custom-name').value = '';
+        document.getElementById('results-area').style.display = 'none';
+        document.getElementById('catalog-list').style.display = 'none';
+        document.getElementById('arrow').innerText = "▼";
+        selectedGenres = [];
+    }
+
+    function loadCatalog() {
+        const list = document.getElementById('catalog-list');
+        list.innerHTML = '';
+        const data = currentMode === 'movie' ? moviesDB : musicDB;
+        data.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.innerHTML = `<strong>${item.t}</strong> <br> <span class="genre-tag">${item.g}</span>`;
+            card.onclick = () => getRecs(item.t, false, item);
+            list.appendChild(card);
+        });
+    }
+
+    function loadGenreChips() {
+        const container = document.getElementById('genre-container');
+        container.innerHTML = '';
+        const genres = currentMode === 'movie' ? movieGenres : musicGenres;
+        genres.forEach(g => {
+            const chip = document.createElement('div');
+            chip.className = 'chip'; chip.innerText = g;
+            chip.onclick = () => {
+                chip.classList.toggle('selected');
+                if(selectedGenres.includes(g)) selectedGenres = selectedGenres.filter(x => x !== g);
+                else selectedGenres.push(g);
+            };
+            container.appendChild(chip);
+        });
+    }
+
+    async function getRecs(val, isCustom, musicObj = null) {
+        const res = await fetch("/recommend", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: isCustom ? selectedGenres : val, mode: currentMode })
+        });
+        const data = await res.json();
+        const list = document.getElementById('res-list');
+        const playZone = document.getElementById('chosen-play-zone');
+        document.getElementById('results-area').style.display = 'block';
+        list.innerHTML = ''; playZone.innerHTML = '';
+
+        document.getElementById('res-title').innerText = `✨ Results for ${isCustom ? "Custom " : ""}${isCustom ? document.getElementById('custom-name').value : val}:`;
+        
+        const results = currentMode === 'movie' ? data.movies : data.music;
+        results.forEach(r => {
+            const row = document.createElement('div');
+            row.className = 'res-row';
+            let playBtn = currentMode === 'music' ? `<button class="play-btn" onclick="playMusic('${r.file_name}', ${r.start_time}, '${r.title}', '${r.artist}')">▶</button>` : '';
+            row.innerHTML = `<span><strong>${r.title}</strong> <span class="genre-tag">${r.genres}</span> — ${r.score}%</span> ${playBtn}`;
+            list.appendChild(row);
+        });
+
+        if(currentMode === 'music' && !isCustom && musicObj) {
+            playZone.innerHTML = `<button class="btn-choice" onclick="playMusic('${musicObj.f}', ${musicObj.s}, '${musicObj.t}', '${musicObj.a}')">▶ Play Selection Now</button>`;
+        }
+    }
+
+    function playMusic(f, s, t, a) {
+        if (currentAudio) currentAudio.pause();
+        currentAudio = new Audio(`/static/music/${f}`);
+        currentAudio.addEventListener('loadedmetadata', () => { currentAudio.currentTime = s; currentAudio.play(); startParty(); });
+        document.getElementById("modal-title").innerText = t;
+        document.getElementById("modal-artist").innerText = a;
+        document.getElementById("music-modal").style.display = "flex";
+    }
+
+    function startParty() {
+        document.body.classList.add('party-active');
+        const emojis = ['✨', '💖', '🎶', '💃', '🌟', '🎀', '🍭'];
+        const interval = setInterval(() => {
+            if (!currentAudio || currentAudio.paused) { clearInterval(interval); return; }
+            const e = document.createElement('div');
+            e.className = 'floating-emoji';
+            e.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            e.style.left = Math.random() * 100 + "vw";
+            document.body.appendChild(e);
+            setTimeout(() => e.remove(), 3000);
+        }, 300);
+    }
+
+    function closeModal() { if (currentAudio) currentAudio.pause(); document.body.classList.remove('party-active'); document.getElementById("music-modal").style.display = "none"; }
+    function runCustomMagic() { if (!document.getElementById('custom-name').value || selectedGenres.length === 0) { alert("Enter name and genres! 🎀"); return; } getRecs(selectedGenres, true); }
+    function toggleCatalog() { const c = document.getElementById('catalog-list'); const open = c.style.display === "grid"; c.style.display = open ? "none" : "grid"; document.getElementById('arrow').innerText = open ? "▼" : "▲"; }
+    function goHome() { document.getElementById('main-app').style.display = 'none'; document.getElementById('start-screen').style.display = 'block'; resetUI(); if (currentAudio) currentAudio.pause(); document.body.classList.remove('party-active'); }
+</script>
+</body>
+</html>
